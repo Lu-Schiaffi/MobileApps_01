@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
                 val listaRetiro = rememberSaveable {mutableStateListOf<retiro>()}
 
                 NavHost(
-                    navController, startDestination = "page1"
+                    navController, startDestination = "home"
                 ){
                     composable("home"){HomeBanking(navController, listaCajaAhorro, listaRetiro)}
                     composable("comprobante/{idRetiro}"){ backstackEntry ->

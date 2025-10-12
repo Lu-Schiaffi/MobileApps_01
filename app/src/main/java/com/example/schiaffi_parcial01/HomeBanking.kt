@@ -3,20 +3,30 @@ package com.example.schiaffi_parcial01
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -34,40 +44,62 @@ fun HomeBanking(
 
     modifier: Modifier = Modifier
 ) {
-    //var retiro: retiro
-    var montoRetiro: Double = 0.0
-    var errorFlag: Boolean = false
+    var montoRetiroString by remember { mutableStateOf(value = "") }
+    var montoRetiro by remember { mutableStateOf(value = 0.0) }
+    var errorFlag by remember { mutableStateOf(value = false) }
+
+    var errorTitle by remember { mutableStateOf(value = "") }
+    var errorDescription by remember { mutableStateOf(value = "") }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-
         topBar = {
-            TopAppBar(
-                title = { Text("Parcial 1 Lucia Schiaffi") }
-            )
+            CenterAlignedTopAppBar(
+                title = { Text("Parcial 1 Lucia Schiaffi")})
         },
     ) { innerPadding ->
         Column(
-            modifier = modifier.padding(innerPadding)
+            modifier = modifier
+                .padding(innerPadding)
+                .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Hola")
-            Card {
-                Text("Cuenta ${listaCajaAhorro[0].numCuenta}")
-                Text("Saldo: $${listaCajaAhorro[0].saldo}")
-            }
-            Card {
-                OutlinedTextField(
-                    label = { Text("Ingrese monto") },
-                    placeholder = { Text("0.00") },
-                    value = "",
-                    onValueChange = { montoRetiro = it.toDouble() },
-                    modifier = modifier.padding(12.dp)
+            Spacer(modifier = Modifier.height(40.dp))
+
+            Text(
+                text = "Retirar dinero",
+                style = MaterialTheme.typography.headlineMedium,
                 )
-                Button(
-                    onClick = {
-                        if (montoRetiro <= listaCajaAhorro[0].saldo) {
+            Text("Cuenta ${listaCajaAhorro[0].numCuenta}")
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                label = { Text("Ingrese monto") },
+                placeholder = { Text("0.00") },
+                value = montoRetiroString,
+                onValueChange = { montoRetiroString = it },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(text = "$${listaCajaAhorro[0].saldo}",
+                style = MaterialTheme.typography.labelLarge)
+            Text(text = "SALDO DISPONIBLE",
+                style = MaterialTheme.typography.labelLarge)
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+
+            Button(
+                onClick = {
+                    try {
+                        montoRetiro = montoRetiroString.toDouble()
+                        if (montoRetiro <= listaCajaAhorro[0].saldo && montoRetiro > 0.0) {
                             listaCajaAhorro[0].saldo -= montoRetiro
-                            val retiro: retiro = retiro(
+                            val retiro = retiro(
                                 monto = montoRetiro,
                                 from = listaCajaAhorro[0].numCuenta,
                                 fecha = LocalDateTime.now()
@@ -75,22 +107,82 @@ fun HomeBanking(
                             listaRetiro.add(retiro)
                             navController.navigate("comprobante/${retiro.id}")
                         } else {
+                            errorTitle = "Saldo insuficiente"
+                            errorDescription =
+                                "No hay suficiente saldo en tu cuenta para realizar el retiro"
                             errorFlag = true
                         }
-                    },
-                    modifier = modifier.align(Alignment.End)
-                ) {
-                    Text(text = "Retirar")
+                    } catch (e: NumberFormatException) {
+                        errorTitle = "Monto no válido"
+                        errorDescription = "Ingrese un monto válido"
+                        errorFlag = true
+                    }
+
                 }
+            ) {
+                Text(text = "Retirar")
+            }
+
             }
         }
 
+
+    if (errorFlag) {
+        ShowErrorAlertDialog(
+            title = errorTitle,
+            description = errorDescription,
+            onConfirm = {
+                montoRetiro = 0.0
+                montoRetiroString = ""
+                errorFlag = false
+            },
+            onDismiss = {
+                montoRetiro = 0.0
+                montoRetiroString = ""
+                errorFlag = false
+            }
+        )
     }
 }
 
+//fun validator(montoRetiroString: String) : Double{
+//    var montoRetiro = try {
+//        montoRetiroString.toDouble()
+//    } catch (e: NumberFormatException) {
+//        errorTitle = "Monto no válido"
+//        errorDescription = "Ingrese un monto válido"
+//        errorFlag = true
+//        0.0
+//    }
+//    return montoRetiro
+//}
 @Composable
-fun retirar(montoActual: Double, montoRetiro: Double) {
+fun Retirar(montoActual: Double, montoRetiro: Double, montoRetiroString: String) {
 
+}
+
+@Composable
+fun ShowErrorAlertDialog(
+    title: String,
+    description: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        title = { Text(title) },
+        text = {
+            Column {
+                Text(description)
+            }
+        },
+        onDismissRequest = {
+            onDismiss()
+        },
+        confirmButton = {
+            Button(onClick = {
+                onConfirm()
+            }) { Text("Ok") }
+        })
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
