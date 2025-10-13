@@ -17,8 +17,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,7 +47,7 @@ fun HomeBanking(
     modifier: Modifier = Modifier
 ) {
     var montoRetiroString by remember { mutableStateOf(value = "") }
-    var montoRetiro by remember { mutableStateOf(value = 0.0) }
+    var montoRetiro by remember { mutableDoubleStateOf(value = 0.0) }
     var errorFlag by remember { mutableStateOf(value = false) }
 
     var errorTitle by remember { mutableStateOf(value = "") }
@@ -53,23 +55,21 @@ fun HomeBanking(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Parcial 1 Lucia Schiaffi")})
-        },
+        topBar = { TopBar() },
     ) { innerPadding ->
         Column(
             modifier = modifier
                 .padding(innerPadding)
                 .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(40.dp))
 
             Text(
                 text = "Retirar dinero",
                 style = MaterialTheme.typography.headlineMedium,
-                )
+                color = MaterialTheme.colorScheme.primary
+            )
             Text("Cuenta ${listaCajaAhorro[0].numCuenta}")
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -85,10 +85,14 @@ fun HomeBanking(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(text = "$${listaCajaAhorro[0].saldo}",
-                style = MaterialTheme.typography.labelLarge)
-            Text(text = "SALDO DISPONIBLE",
-                style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = "$${listaCajaAhorro[0].saldo}",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = "SALDO DISPONIBLE",
+                style = MaterialTheme.typography.titleMedium
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -117,15 +121,12 @@ fun HomeBanking(
                         errorDescription = "Ingrese un monto válido"
                         errorFlag = true
                     }
-
                 }
             ) {
                 Text(text = "Retirar")
             }
-
-            }
         }
-
+    }
 
     if (errorFlag) {
         ShowErrorAlertDialog(
@@ -145,20 +146,17 @@ fun HomeBanking(
     }
 }
 
-//fun validator(montoRetiroString: String) : Double{
-//    var montoRetiro = try {
-//        montoRetiroString.toDouble()
-//    } catch (e: NumberFormatException) {
-//        errorTitle = "Monto no válido"
-//        errorDescription = "Ingrese un monto válido"
-//        errorFlag = true
-//        0.0
-//    }
-//    return montoRetiro
-//}
-@Composable
-fun Retirar(montoActual: Double, montoRetiro: Double, montoRetiroString: String) {
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TopBar() {
+    CenterAlignedTopAppBar(
+        title = { Text("Parcial 1 Lucia Schiaffi") },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            titleContentColor = MaterialTheme.colorScheme.primary
+        )
+    )
 }
 
 @Composable

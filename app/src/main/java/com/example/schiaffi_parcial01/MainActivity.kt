@@ -47,14 +47,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-/*
-*   composable("detalle/{idTarea}") { backstackEntry ->
-                        val idTarea = backstackEntry.arguments?.getString("idTarea") ?: ""
-                        val tarea = listaTareas.find { it.id == idTarea } ?: Tarea(
-                            titulo = "",
-                            descripcion = ""
-                        )
-                        DetallesPage(tarea)
-*
-* */
